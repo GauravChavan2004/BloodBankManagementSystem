@@ -1,0 +1,200 @@
+﻿@model BloodBankManagementSystem.ViewModels.UserManagement.UserManagementIndexViewModel
+
+@{
+    ViewData["Title"] = "User Management";
+    Layout = "_AdminLayout";
+}
+
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold">User Management</h2>
+            <p class="text-muted">Manage registered system users</p>
+        </div>
+        <span class="badge bg-primary p-2">
+            Total Users: @Model.Users.Count
+        </span>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    <!-- Search and Filter -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+
+            <form method="get" asp-action="Index">
+                <div class="row g-3">
+
+                    <div class="col-md-4">
+                        <label class="form-label">Search Users</label>
+                        <input type="text"
+                               name="searchTerm"
+                               value="@Model.SearchTerm"
+                               class="form-control"
+                               placeholder="Name, email or mobile" />
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">Filter by Role</label>
+                        <select name="selectedRole" class="form-select">
+                            <option value="">All Roles</option>
+                            @foreach (var role in new[]
+                                                        {
+                                                        "SuperAdmin", "BloodBankAdmin",
+                                                        "BloodBankStaff", "Donor",
+                                                        "HospitalStaff", "Patient"
+                                                        })
+                            {
+                                <option value="@role"
+                                        selected="@(Model.SelectedRole == role)">
+                                    @role
+                                </option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">Account Status</label>
+                        <select name="selectedStatus" class="form-select">
+                            <option value="">All Statuses</option>
+                            <option value="Active"
+                                    selected="@(Model.SelectedStatus == "Active")">
+                                Active
+                            </option>
+                            <option value="Inactive"
+                                    selected="@(Model.SelectedStatus == "Inactive")">
+                                Inactive
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary w-100">
+                            Search
+                        </button>
+                    </div>
+
+                </div>
+            </form>
+
+        </div>
+    </div>
+
+    <!-- Users Table -->
+    <div class="card shadow-sm border-0">
+
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0">Registered Users</h5>
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>Full Name</th>
+                            <th>Email</th>
+                            <th>Mobile</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Registered On</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @if (Model.Users.Any())
+                        {
+                            foreach (var user in Model.Users)
+                            {
+                                <tr>
+                                    <td>@user.FullName</td>
+                                    <td>@user.Email</td>
+                                    <td>@user.PhoneNumber</td>
+                                    <td>
+                                        <span class="badge bg-info text-dark">
+                                            @user.Role
+                                        </span>
+                                    </td>
+                                    <td>
+                                        @if (user.IsActive)
+                                        {
+                                            <span class="badge bg-success">
+                                                Active
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger">
+                                                Inactive
+                                            </span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @user.CreatedAt.ToLocalTime().ToString("dd-MM-yyyy")
+                                    </td>
+                                    <td>
+                                        <div class="d-flex gap-2">
+
+                                            <a asp-action="EditRole"
+                                               asp-route-id="@user.Id"
+                                               class="btn btn-sm btn-warning">
+                                                Change Role
+                                            </a>
+
+                                            <form asp-action="ToggleStatus"
+                                                  method="post"
+                                                  onsubmit="return confirm('Are you sure you want to change this account status?');">
+
+                                                @Html.AntiForgeryToken()
+
+                                                <input type="hidden"
+                                                       name="id"
+                                                       value="@user.Id" />
+
+                                                <button type="submit"
+                                                        class="btn btn-sm @(user.IsActive ? "btn-danger" : "btn-success")">
+                                                    @(user.IsActive ? "Deactivate" : "Activate")
+                                                </button>
+
+                                            </form>
+
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center text-muted py-4">
+                                    No users found.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+    </div>
+
+</div>

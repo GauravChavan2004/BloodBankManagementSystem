@@ -1,0 +1,175 @@
+﻿@model BloodBankManagementSystem.ViewModels.Dashboard.BloodBankDashboardViewModel
+
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Blood Bank Admin Dashboard";
+}
+
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold">Blood Bank Dashboard</h2>
+            <p class="text-muted mb-0">
+                Welcome to the Blood Bank Administration Panel
+            </p>
+        </div>
+
+        <span class="badge bg-danger p-2">
+            Blood Bank Admin
+        </span>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4 col-xl">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <i class="bi bi-droplet-fill text-danger fs-3"></i>
+                    <p class="text-muted mt-2 mb-1">Blood Units</p>
+                    <h2 class="fw-bold">@Model.TotalBloodUnits</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 col-xl">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <i class="bi bi-people-fill text-primary fs-3"></i>
+                    <p class="text-muted mt-2 mb-1">Total Donors</p>
+                    <h2 class="fw-bold">@Model.TotalDonors</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 col-xl">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <i class="bi bi-clipboard2-pulse text-warning fs-3"></i>
+                    <p class="text-muted mt-2 mb-1">Blood Requests</p>
+                    <h2 class="fw-bold">@Model.TotalBloodRequests</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 col-xl">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <i class="bi bi-hourglass-split text-info fs-3"></i>
+                    <p class="text-muted mt-2 mb-1">Pending Requests</p>
+                    <h2 class="fw-bold">@Model.PendingRequests</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 col-xl">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <i class="bi bi-person-badge text-success fs-3"></i>
+                    <p class="text-muted mt-2 mb-1">Staff Members</p>
+                    <h2 class="fw-bold">@Model.TotalStaff</h2>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Main Dashboard Sections -->
+    <div class="row g-4">
+
+        <div class="col-lg-7">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0 fw-bold">
+                        Blood Inventory Overview
+                    </h5>
+                </div>
+
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered text-center">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Blood Group</th>
+                                    <th>Available Units</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var group in new[]
+                                                                {
+                                                                "A+", "A-", "B+", "B-",
+                                                                "AB+", "AB-", "O+", "O-"
+                                                                })
+                                {
+                                    <tr>
+                                        <td class="fw-bold">@group</td>
+                                        <td>—</td>
+                                        <td>
+                                            <span class="badge bg-secondary">
+                                                Awaiting Integration
+                                            </span>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0 fw-bold">Quick Actions</h5>
+                </div>
+
+                <div class="card-body d-grid gap-3">
+
+                    <a href="#"
+                       class="btn btn-outline-danger text-start">
+                        <i class="bi bi-droplet me-2"></i>
+                        Manage Blood Inventory
+                    </a>
+
+                    <a href="#"
+                       class="btn btn-outline-primary text-start">
+                        <i class="bi bi-people me-2"></i>
+                        Manage Donors
+                    </a>
+
+                    <a href="#"
+                       class="btn btn-outline-warning text-start">
+                        <i class="bi bi-clipboard-check me-2"></i>
+                        Manage Blood Requests
+                    </a>
+
+                    <a href="#"
+                       class="btn btn-outline-success text-start">
+                        <i class="bi bi-person-badge me-2"></i>
+                        Manage Staff
+                    </a>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Recent Activities -->
+    <div class="card shadow-sm border-0 mt-4">
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0 fw-bold">Recent Activities</h5>
+        </div>
+
+        <div class="card-body">
+            <p class="text-muted mb-0">
+                Activity records will appear here after audit
+                management integration.
+            </p>
+        </div>
+    </div>
+
+</div>

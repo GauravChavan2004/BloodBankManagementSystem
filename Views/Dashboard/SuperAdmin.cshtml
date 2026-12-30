@@ -1,0 +1,248 @@
+﻿@model BloodBankManagementSystem.ViewModels.Dashboard.AdminDashboardViewModel
+
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Super Admin Dashboard";
+}
+<div class="container-fluid py-4">
+
+    <!-- Dashboard Heading -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold">Super Admin Dashboard</h2>
+            <p class="text-muted mb-0">
+                Welcome to Blood Bank Management System
+            </p>
+        </div>
+
+        <span class="badge bg-success p-2">
+            Super Admin
+        </span>
+    </div>
+
+    <!--KPI Cards-->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <p class="text-muted">Total Users</p>
+                    <h2 class="fw-bold">@Model.TotalUsers</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <p class="text-muted">Active Users</p>
+                    <h2 class="fw-bold">@Model.ActiveUsers</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <p class="text-muted">Total Donors</p>
+                    <h2 class="fw-bold">@Model.TotalDonors</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <p class="text-muted">Blood Bank Admins</p>
+                    <h2 class="fw-bold">@Model.TotalBloodBankAdmins</h2>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Dashboard Analytics -->
+    <div class="row g-4 mb-4">
+
+        <!-- Role Distribution -->
+        <div class="col-lg-7">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0 fw-bold">
+                        User Distribution by Role
+                    </h5>
+                </div>
+
+                <div class="card-body">
+                    <canvas id="roleChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- User Status -->
+        <div class="col-lg-5">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0 fw-bold">
+                        User Account Status
+                    </h5>
+                </div>
+
+                <div class="card-body">
+                    <canvas id="statusChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    @section Scripts {
+
+        <script>
+            // Role distribution data from SQL Server
+            const roleLabels = @Html.Raw(
+                            System.Text.Json.JsonSerializer.Serialize(Model.RoleLabels));
+
+        const roleCounts = @Html.Raw(
+                        System.Text.Json.JsonSerializer.Serialize(Model.RoleCounts));
+
+        // User status data from SQL Server
+        const statusLabels = @Html.Raw(
+                        System.Text.Json.JsonSerializer.Serialize(Model.UserStatusLabels));
+
+        const statusCounts = @Html.Raw(
+                        System.Text.Json.JsonSerializer.Serialize(Model.UserStatusCounts));
+
+        // Role distribution chart
+        new Chart(document.getElementById('roleChart'), {
+            type: 'bar',
+
+                data: {
+                    labels: roleLabels,
+
+                    datasets: [{
+                        label: 'Number of Users',
+                        data: roleCounts,
+                        backgroundColor: '#b91c35',
+                        borderRadius: 6
+                    }]
+                },
+
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                precision: 0
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Account status chart
+            new Chart(document.getElementById('statusChart'), {
+                type: 'doughnut',
+
+                data: {
+                    labels: statusLabels,
+
+                    datasets: [{
+                        data: statusCounts,
+                        backgroundColor: ['#198754', '#dc3545'],
+                        borderWidth: 1
+                    }]
+                },
+
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true
+                }
+            });
+        </script>
+
+        }
+
+    <!-- Blood Inventory Overview -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-white">
+            <h5 class="mb-0 fw-bold">Blood Inventory Overview</h5>
+        </div>
+
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered text-center">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Blood Group</th>
+                            <th>Available Units</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var group in new[] {
+                                                "A+", "A-", "B+", "B-",
+                                                "AB+", "AB-", "O+", "O-"
+                                                })
+                        {
+                            <tr>
+                                <td class="fw-bold">@group</td>
+                                <td>0</td>
+                                <td>
+                                    <span class="badge bg-secondary">
+                                        No Data
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-white">
+            <h5 class="mb-0 fw-bold">Quick Actions</h5>
+        </div>
+
+        <div class="card-body">
+            <div class="d-flex flex-wrap gap-2">
+                <a href="#" class="btn btn-primary">
+                    Manage Users
+                </a>
+
+                <a href="#" class="btn btn-success">
+                    Manage Blood Banks
+                </a>
+
+                <a href="#" class="btn btn-warning">
+                    View Blood Requests
+                </a>
+
+                <a href="#" class="btn btn-info text-white">
+                    View Reports
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activities -->
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-white">
+            <h5 class="mb-0 fw-bold">Recent Activities</h5>
+        </div>
+
+        <div class="card-body">
+            <p class="text-muted mb-0">
+                No recent activities available.
+            </p>
+        </div>
+    </div>
+
+</div>

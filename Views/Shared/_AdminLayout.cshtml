@@ -1,0 +1,181 @@
+﻿
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Blood Bank Management</title>
+
+    <link rel="stylesheet"
+          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
+    <link rel="stylesheet"
+          href="~/css/admin-layout.css"
+          asp-append-version="true" />
+</head>
+
+<body>
+
+    <div class="admin-wrapper">
+
+        <!-- Sidebar -->
+        <aside class="admin-sidebar">
+
+            <div class="sidebar-brand">
+                <i class="bi bi-droplet-fill"></i>
+                <span>BloodBank</span>
+            </div>
+
+            <div class="sidebar-profile">
+                <div class="profile-icon">
+                    <i class="bi bi-person-fill"></i>
+                </div>
+
+                <div>
+                    @await Component.InvokeAsync("UserProfile")
+                    <small>Administrator</small>
+                </div>
+            </div>
+
+            <nav class="sidebar-menu">
+
+                <div class="menu-heading">MAIN MENU</div>
+
+                <a asp-controller="Dashboard"
+                   asp-action="Index"
+                   class="menu-link">
+                    <i class="bi bi-speedometer2"></i>
+                    <span>Dashboard</span>
+                </a>
+
+                @if (User.IsInRole("SuperAdmin"))
+                {
+                    <div class="menu-heading">SYSTEM MANAGEMENT</div>
+
+                    <a asp-controller="UserManagement"
+                       asp-action="Index"
+                       class="menu-link">
+                        <i class="bi bi-people"></i>
+                        <span>User Management</span>
+                    </a>
+
+                    <a href="#" class="menu-link">
+                        <i class="bi bi-hospital"></i>
+                        <span>Blood Banks</span>
+                    </a>
+
+                    <a href="#" class="menu-link">
+                        <i class="bi bi-droplet"></i>
+                        <span>Blood Inventory</span>
+                    </a>
+
+                    <a href="#" class="menu-link">
+                        <i class="bi bi-heart-pulse"></i>
+                        <span>Blood Donations</span>
+                    </a>
+
+                    <a href="#" class="menu-link">
+                        <i class="bi bi-clipboard2-pulse"></i>
+                        <span>Blood Requests</span>
+                    </a>
+
+                    <div class="menu-heading">ANALYTICS</div>
+
+                    <a href="#" class="menu-link">
+                        <i class="bi bi-bar-chart"></i>
+                        <span>Reports & Analytics</span>
+                    </a>
+
+                    <a href="#" class="menu-link">
+                        <i class="bi bi-activity"></i>
+                        <span>Activity Logs</span>
+                    </a>
+                }
+
+                @if (User.IsInRole("BloodBankAdmin"))
+                {
+                    <div class="menu-heading">BLOOD BANK MANAGEMENT</div>
+
+                    <a href="#" class="menu-link">
+                        <i class="bi bi-people"></i>
+                        <span>Donor Management</span>
+                    </a>
+
+                    <a href="#" class="menu-link">
+                        <i class="bi bi-droplet"></i>
+                        <span>Blood Inventory</span>
+                    </a>
+
+                    <a href="#" class="menu-link">
+                        <i class="bi bi-heart-pulse"></i>
+                        <span>Blood Donations</span>
+                    </a>
+
+                    <a href="#" class="menu-link">
+                        <i class="bi bi-clipboard2-pulse"></i>
+                        <span>Blood Requests</span>
+                    </a>
+                }
+
+            </nav>
+
+            <div class="sidebar-footer">
+                <form asp-controller="Account"
+                      asp-action="Logout"
+                      method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <button type="submit" class="logout-button">
+                        <i class="bi bi-box-arrow-right"></i>
+                        Logout
+                    </button>
+                </form>
+            </div>
+
+        </aside>
+
+        <!-- Main Content -->
+        <main class="admin-main">
+
+            <!-- Top Header -->
+            <header class="admin-header">
+
+                <div>
+                    <h5 class="mb-0">Administration Panel</h5>
+                    <small class="text-muted">
+                        Blood Bank Management System
+                    </small>
+                </div>
+
+                <div class="header-user">
+                    <i class="bi bi-person-circle"></i>
+                    @await Component.InvokeAsync("UserProfile")
+                </div>
+
+            </header>
+
+            <!-- Page Content -->
+            <section class="admin-content">
+                @RenderBody()
+            </section>
+
+            <footer class="admin-footer">
+                Blood Bank Management System &copy; @DateTime.Now.Year
+            </footer>
+
+        </main>
+
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>
