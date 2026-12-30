@@ -2,6 +2,8 @@ using BloodBankManagementSystem.Data;
 using BloodBankManagementSystem.Models.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using BloodBankManagementSystem.Services.Interfaces;
+using BloodBankManagementSystem.Services.Implementations;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -51,6 +53,9 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.SlidingExpiration = true;
 });
 
+// Register services
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<IActivityLogService, ActivityLogService>();
 var app = builder.Build();
 // Seed application roles
 await RoleSeeder.SeedAsync(app.Services);

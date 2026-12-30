@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using BloodBankManagementSystem.Models;
 
 namespace BloodBankManagementSystem.Data
 {
@@ -12,5 +13,6 @@ namespace BloodBankManagementSystem.Data
             : base(options)
         {
         }
+        public DbSet<ActivityLog> ActivityLogs { get; set; }
     }
 }

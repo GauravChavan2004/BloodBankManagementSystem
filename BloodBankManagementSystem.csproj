@@ -14,8 +14,6 @@
     <Folder Include="Models\Hospital\" />
     <Folder Include="Models\BloodRequest\" />
     <Folder Include="Models\Common\" />
-    <Folder Include="Services\Interfaces\" />
-    <Folder Include="Services\Implementation\" />
     <Folder Include="Views\Admin\" />
   </ItemGroup>
 

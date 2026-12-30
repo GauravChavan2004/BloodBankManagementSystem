@@ -1,0 +1,249 @@
+﻿@model BloodBankManagementSystem.ViewModels.ActivityLog.ActivityLogListViewModel
+
+@{
+    ViewData["Title"] = "Activity Logs";
+    Layout = "_AdminLayout";
+
+    var indiaTimeZone =
+        TimeZoneInfo.FindSystemTimeZoneById("India Standard Time");
+}
+
+<div class="container-fluid py-3">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold">Activity Logs</h2>
+            <p class="text-muted">Monitor important activities performed across the system.</p>
+        </div>
+
+        <div class="badge bg-primary fs-6 p-2">
+            Total: @Model.TotalActivities
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+
+            <form method="get" asp-action="Index">
+
+                <div class="row g-3">
+
+                    <div class="col-md-4">
+                        <label class="form-label">Search</label>
+                        <input type="text"
+                               name="searchTerm"
+                               value="@Model.SearchTerm"
+                               class="form-control"
+                               placeholder="User, action or description" />
+                    </div>
+
+                    <div class="col-md-2">
+                        <label class="form-label">Module</label>
+                        <select name="selectedModule" class="form-select">
+                            <option value="">All Modules</option>
+
+                            @foreach (var module in Model.AvailableModules)
+                            {
+                                <option value="@module"
+                                        selected="@(Model.SelectedModule == module)">
+                                    @module
+                                </option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-2">
+                        <label class="form-label">Action</label>
+                        <select name="selectedAction" class="form-select">
+                            <option value="">All Actions</option>
+                            <option value="Login" selected="@(Model.SelectedAction == "Login")">Login</option>
+                            <option value="Logout" selected="@(Model.SelectedAction == "Logout")">Logout</option>
+                            <option value="Update" selected="@(Model.SelectedAction == "Update")">Update</option>
+                            <option value="Role Updated" selected="@(Model.SelectedAction == "Role Updated")">Role Updated</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-2">
+                        <label class="form-label">Status</label>
+                        <select name="selectedStatus" class="form-select">
+                            <option value="">All</option>
+                            <option value="Success" selected="@(Model.SelectedStatus == "Success")">Success</option>
+                            <option value="Failed" selected="@(Model.SelectedStatus == "Failed")">Failed</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-2">
+                        <label class="form-label">From Date</label>
+                        <input type="date"
+                               name="fromDate"
+                               value="@Model.FromDate?.ToString("yyyy-MM-dd")"
+                               class="form-control" />
+                    </div>
+
+                    <div class="col-md-2">
+                        <label class="form-label">To Date</label>
+                        <input type="date"
+                               name="toDate"
+                               value="@Model.ToDate?.ToString("yyyy-MM-dd")"
+                               class="form-control" />
+                    </div>
+
+                    <div class="col-md-12">
+                        <button type="submit" class="btn btn-primary">
+                            Search & Filter
+                        </button>
+
+                        <a asp-action="Index" class="btn btn-secondary">
+                            Reset
+                        </a>
+                        <a asp-action="Export"
+                           asp-route-searchTerm="@Model.SearchTerm"
+                           asp-route-selectedModule="@Model.SelectedModule"
+                           asp-route-selectedAction="@Model.SelectedAction"
+                           asp-route-selectedStatus="@Model.SelectedStatus"
+                           asp-route-fromDate="@Model.FromDate?.ToString("yyyy-MM-dd")"
+                           asp-route-toDate="@Model.ToDate?.ToString("yyyy-MM-dd")"
+                           class="btn btn-success">
+                            <i class="bi bi-download"></i>
+                            Export CSV
+                        </a>
+                    </div>
+
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-dark">
+                        <tr>
+                            <th>ID</th>
+                            <th>User</th>
+                            <th>Action</th>
+                            <th>Module</th>
+                            <th>Description</th>
+                            <th>Date & Time (IST)</th>
+                            <th>IP Address</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @if (Model.Activities.Any())
+                        {
+                            foreach (var activity in Model.Activities)
+                            {
+                                <tr>
+                                    <td>@activity.ActivityLogId</td>
+
+                                    <td>@activity.UserName</td>
+
+                                    <td>
+                                        <span class="badge bg-info text-dark">
+                                            @activity.Action
+                                        </span>
+                                    </td>
+
+                                    <td>@activity.Module</td>
+
+                                    <td>@activity.Description</td>
+
+                                    <td>
+                                        @{
+                                            var istTime = TimeZoneInfo.ConvertTimeFromUtc(
+                                            DateTime.SpecifyKind(
+                                            activity.CreatedAt,
+                                            DateTimeKind.Utc
+                                            ),
+                                            indiaTimeZone
+                                            );
+                                        }
+
+                                        @istTime.ToString("dd MMM yyyy hh:mm tt")
+                                    </td>
+
+                                    <td>@(activity.IpAddress ?? "N/A")</td>
+
+                                    <td>
+                                        @if (activity.IsSuccessful)
+                                        {
+                                            <span class="badge bg-success">Success</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger">Failed</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="8" class="text-center py-4">
+                                    No activity records found.
+                                </td>
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+            @if (Model.TotalPages > 1)
+            {
+                <nav class="mt-3">
+                    <ul class="pagination justify-content-end">
+
+                        <li class="page-item @(Model.CurrentPage == 1 ? "disabled" : "")">
+                            <a class="page-link"
+                               asp-action="Index"
+                               asp-route-page="@(Model.CurrentPage - 1)"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-selectedModule="@Model.SelectedModule"
+                               asp-route-selectedAction="@Model.SelectedAction"
+                               asp-route-selectedStatus="@Model.SelectedStatus"
+                               asp-route-fromDate="@Model.FromDate?.ToString("yyyy-MM-dd")"
+                               asp-route-toDate="@Model.ToDate?.ToString("yyyy-MM-dd")">
+                                Previous
+                            </a>
+                        </li>
+
+                        <li class="page-item disabled">
+                            <span class="page-link">
+                                Page @Model.CurrentPage of @Model.TotalPages
+                            </span>
+                        </li>
+
+                        <li class="page-item @(Model.CurrentPage == Model.TotalPages ? "disabled" : "")">
+                            <a class="page-link"
+                               asp-action="Index"
+                               asp-route-page="@(Model.CurrentPage + 1)"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-selectedModule="@Model.SelectedModule"
+                               asp-route-selectedAction="@Model.SelectedAction"
+                               asp-route-selectedStatus="@Model.SelectedStatus"
+                               asp-route-fromDate="@Model.FromDate?.ToString("yyyy-MM-dd")"
+                               asp-route-toDate="@Model.ToDate?.ToString("yyyy-MM-dd")">
+                                Next
+                            </a>
+                        </li>
+
+                    </ul>
+                </nav>
+            }
+        </div>
+    </div>
+
+</div>
