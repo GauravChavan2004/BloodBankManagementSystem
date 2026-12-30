@@ -3,6 +3,7 @@ using BloodBankManagementSystem.ViewModels.Account;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using BloodBankManagementSystem.Services.Interfaces;
 
 namespace BloodBankManagementSystem.Controllers
 {
@@ -11,15 +12,18 @@ namespace BloodBankManagementSystem.Controllers
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly RoleManager<IdentityRole> _roleManager;
+        private readonly IActivityLogService _activityLogService;
 
         public AccountController(
             UserManager<ApplicationUser> userManager,
             SignInManager<ApplicationUser> signInManager,
-            RoleManager<IdentityRole> roleManager)
+            RoleManager<IdentityRole> roleManager,
+            IActivityLogService activityLogService)
         {
             _userManager = userManager;
             _signInManager = signInManager;
             _roleManager = roleManager;
+            _activityLogService = activityLogService;
         }
 
         // GET: Login
@@ -55,8 +59,18 @@ namespace BloodBankManagementSystem.Controllers
 
             var user = await _userManager.FindByEmailAsync(model.Email);
 
+
             if (user == null || !user.IsActive)
             {
+                await _activityLogService.LogAsync(
+                    action: "Login Failed",
+                    description: "Login attempt with invalid credentials or inactive account.",
+                    module: "Authentication",
+                    entityName: "ApplicationUser",
+                    entityId: user?.Id,
+                    isSuccessful: false
+                );
+
                 ModelState.AddModelError(
                     string.Empty,
                     "Invalid login credentials or inactive account."
@@ -64,6 +78,7 @@ namespace BloodBankManagementSystem.Controllers
 
                 return View(model);
             }
+
 
             var result = await _signInManager.PasswordSignInAsync(
                 user,
@@ -74,6 +89,13 @@ namespace BloodBankManagementSystem.Controllers
 
             if (result.Succeeded)
             {
+                await _activityLogService.LogAsync(
+                    action: "Login",
+                    description: $"User {user.Email} logged in successfully.",
+                    module: "Authentication",
+                    entityName: "ApplicationUser",
+                    entityId: user.Id
+                );
                 if (!string.IsNullOrEmpty(returnUrl) &&
                     Url.IsLocalUrl(returnUrl))
                 {
@@ -81,22 +103,59 @@ namespace BloodBankManagementSystem.Controllers
                 }
 
                 return await RedirectToRoleDashboard(user);
+
             }
+
 
             if (result.IsLockedOut)
             {
+                await _activityLogService.LogAsync(
+                    action: "Login Failed",
+                    description: $"Login attempt failed because the account is locked. Email: {user.Email}",
+                    module: "Authentication",
+                    entityName: "ApplicationUser",
+                    entityId: user.Id,
+                    isSuccessful: false
+                );
+
                 ModelState.AddModelError(
                     string.Empty,
                     "Your account is temporarily locked. Try again later."
                 );
             }
+            else if (result.IsNotAllowed)
+            {
+                await _activityLogService.LogAsync(
+                    action: "Login Failed",
+                    description: $"Login attempt was not allowed for email: {user.Email}",
+                    module: "Authentication",
+                    entityName: "ApplicationUser",
+                    entityId: user.Id,
+                    isSuccessful: false
+                );
+
+                ModelState.AddModelError(
+                    string.Empty,
+                    "Login is not currently allowed for this account."
+                );
+            }
             else
             {
+                await _activityLogService.LogAsync(
+                    action: "Login Failed",
+                    description: $"Invalid password entered for email: {user.Email}",
+                    module: "Authentication",
+                    entityName: "ApplicationUser",
+                    entityId: user.Id,
+                    isSuccessful: false
+                );
+
                 ModelState.AddModelError(
                     string.Empty,
                     "Invalid login credentials."
                 );
             }
+
 
             return View(model);
         }
@@ -118,11 +177,11 @@ namespace BloodBankManagementSystem.Controllers
         }
 
         // POST: Register
+
         [HttpPost]
         [AllowAnonymous]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Register(
-            RegisterViewModel model)
+        public async Task<IActionResult> Register(RegisterViewModel model)
         {
             if (!ModelState.IsValid)
                 return View(model);
@@ -169,6 +228,15 @@ namespace BloodBankManagementSystem.Controllers
                     return View(model);
                 }
 
+                // Record successful registration after role assignment
+                await _activityLogService.LogAsync(
+                    action: "Register",
+                    description: $"New donor account registered: {user.Email}",
+                    module: "Authentication",
+                    entityName: "ApplicationUser",
+                    entityId: user.Id
+                );
+
                 await _signInManager.SignInAsync(
                     user,
                     isPersistent: false
@@ -188,16 +256,32 @@ namespace BloodBankManagementSystem.Controllers
             return View(model);
         }
 
+
         // POST: Logout
+
         [HttpPost]
         [Authorize]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Logout()
         {
+            var user = await _userManager.GetUserAsync(User);
+
+            if (user != null)
+            {
+                await _activityLogService.LogAsync(
+                    action: "Logout",
+                    description: $"User {user.Email} logged out successfully.",
+                    module: "Authentication",
+                    entityName: "ApplicationUser",
+                    entityId: user.Id
+                );
+            }
+
             await _signInManager.SignOutAsync();
 
             return RedirectToAction("Login", "Account");
         }
+
 
         // Access Denied
         [HttpGet]

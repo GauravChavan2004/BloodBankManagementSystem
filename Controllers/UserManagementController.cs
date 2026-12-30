@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using BloodBankManagementSystem.Services.Interfaces;
 
 namespace BloodBankManagementSystem.Controllers
 {
@@ -12,13 +13,15 @@ namespace BloodBankManagementSystem.Controllers
     {
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly RoleManager<IdentityRole> _roleManager;
-
+        private readonly IActivityLogService _activityLogService;
         public UserManagementController(
             UserManager<ApplicationUser> userManager,
-            RoleManager<IdentityRole> roleManager)
+            RoleManager<IdentityRole> roleManager,
+            IActivityLogService activityLogService)
         {
             _userManager = userManager;
             _roleManager = roleManager;
+            _activityLogService = activityLogService;
         }
 
         // Display all users
@@ -88,6 +91,7 @@ namespace BloodBankManagementSystem.Controllers
         }
 
         // Activate or deactivate user
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ToggleStatus(string id)
@@ -116,6 +120,15 @@ namespace BloodBankManagementSystem.Controllers
                 // Remove active sessions on the next validation
                 await _userManager.UpdateSecurityStampAsync(user);
 
+                // Record user status change in ActivityLogs
+                await _activityLogService.LogAsync(
+                    action: "Update",
+                    description: $"User status changed for {user.Email}. New status: {(user.IsActive ? "Active" : "Inactive")}",
+                    module: "User Management",
+                    entityName: "ApplicationUser",
+                    entityId: user.Id
+                );
+
                 TempData["Success"] = user.IsActive
                     ? "User activated successfully."
                     : "User deactivated successfully.";
@@ -128,6 +141,7 @@ namespace BloodBankManagementSystem.Controllers
 
             return RedirectToAction(nameof(Index));
         }
+
 
         // Display role assignment page
         [HttpGet]
@@ -227,11 +241,22 @@ namespace BloodBankManagementSystem.Controllers
                 return await ReloadRoleView(model);
             }
 
+
             await _userManager.UpdateSecurityStampAsync(user);
+
+            // Record role change in ActivityLogs
+            await _activityLogService.LogAsync(
+                action: "Role Updated",
+                description: $"Role changed for {user.Email}. New role: {model.SelectedRole}",
+                module: "User Management",
+                entityName: "ApplicationUser",
+                entityId: user.Id
+            );
 
             TempData["Success"] = "User role updated successfully.";
 
             return RedirectToAction(nameof(Index));
+
         }
 
         private async Task<IActionResult> ReloadRoleView(
@@ -247,5 +272,6 @@ namespace BloodBankManagementSystem.Controllers
 
             return View("EditRole", model);
         }
+        
     }
 }

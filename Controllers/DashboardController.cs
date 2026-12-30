@@ -4,6 +4,7 @@ using BloodBankManagementSystem.Models.Identity;
 using BloodBankManagementSystem.ViewModels.Dashboard;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using BloodBankManagementSystem.Services.Interfaces;
 
 namespace BloodBankManagementSystem.Controllers
 {
@@ -11,11 +12,13 @@ namespace BloodBankManagementSystem.Controllers
     public class DashboardController : Controller
     {
         private readonly UserManager<ApplicationUser> _userManager;
-
+        private readonly IActivityLogService _activityLogService;
         public DashboardController(
-            UserManager<ApplicationUser> userManager)
+            UserManager<ApplicationUser> userManager,
+            IActivityLogService activityLogService)
         {
             _userManager = userManager;
+            _activityLogService = activityLogService;
         }
         public IActionResult Index()
         {
@@ -43,6 +46,14 @@ namespace BloodBankManagementSystem.Controllers
         [Authorize(Roles = "SuperAdmin")]
         public async Task<IActionResult> SuperAdmin()
         {
+            await _activityLogService.LogAsync(
+                action: "Dashboard Access",
+                description: "SuperAdmin accessed the administration dashboard.",
+                module: "Dashboard",
+                entityName: "Dashboard",
+                entityId: "SuperAdmin"
+            );
+
             var users = _userManager.Users;
 
             var model = new AdminDashboardViewModel
